@@ -139,6 +139,29 @@ class SoundEngine {
         });
     }
 
+    // Short pop that climbs a scale, for counting things one by one
+    playCount(step) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const scale = [0, 2, 4, 7, 9];
+        const semitones = scale[step % 5] + 12 * (Math.floor(step / 5) % 3);
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(330 * 2 ** (semitones / 12), now);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+    }
+
     // Gentle button tap
     playTap() {
         if (!this.enabled) return;

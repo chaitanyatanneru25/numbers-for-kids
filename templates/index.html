@@ -5,9 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maths for Kid - Interactive Math Practice & Dashboard</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/adventure.css">
     <!-- Font Awesome / Icons via Unicode & clean SVGs -->
 </head>
 <body>
+
+    <!-- Landscape behind the game -->
+    <div id="scene"></div>
 
     <!-- Confetti Canvas for Celebrations -->
     <canvas id="confettiCanvas"></canvas>
@@ -38,6 +42,15 @@
         </nav>
 
         <div class="nav-tools">
+            <button class="hero-chip" onclick="openAvatarModal()" title="Click to change your avatar!">
+                <span class="avatar-circle" id="currentAvatarEmoji">🐱</span>
+                <span class="hero-words">
+                    <strong id="currentAvatarName">Astro Cat</strong>
+                    <span id="currentLevelBadge">Math Explorer</span>
+                    <span class="hero-xp"><span id="xpBar"></span></span>
+                </span>
+            </button>
+            <span class="star-total" id="starTotal">⭐ 0</span>
             <button class="tool-btn" id="btn-sound-toggle" onclick="toggleSound()" title="Toggle Sound">
                 🔊
             </button>
@@ -50,77 +63,70 @@
     <!-- Main Container -->
     <main class="main-wrapper">
 
-        <!-- Top Profile & Streak Bar -->
-        <div class="user-bar">
-            <div class="avatar-badge" onclick="openAvatarModal()" title="Click to change your avatar!">
-                <div class="avatar-circle" id="currentAvatarEmoji">🐱</div>
-                <div class="avatar-info">
-                    <h4 id="currentAvatarName">Astro Cat</h4>
-                    <span id="currentLevelBadge">Math Explorer • 0 XP</span>
-                </div>
+        <!-- Streak and question counter for Quest and 200-Paper -->
+        <div class="paper-status">
+            <div class="streak-counter" id="streakBox">
+                <span>🔥 Streak:</span>
+                <span id="streakCount">0</span>
             </div>
-
-            <div class="star-total" id="starTotal">⭐ 0 / 120</div>
-
-            <div class="paper-status">
-                <div class="streak-counter" id="streakBox">
-                    <span>🔥 Streak:</span>
-                    <span id="streakCount">0</span>
-                </div>
-                <div class="progress-pill" id="paperProgressPill">
-                    Q: <span id="currentQIndexDisplay">1</span> / <span id="totalQDisplay">200</span>
-                </div>
+            <div class="progress-pill" id="paperProgressPill">
+                Q: <span id="currentQIndexDisplay">1</span> / <span id="totalQDisplay">200</span>
             </div>
         </div>
 
         <!-- ================= ADVENTURE: LEVEL MAP & LEVEL PLAY ================= -->
         <section id="section-adventure" class="adventure-container">
 
-            <!-- Map of worlds and levels -->
+            <!-- One world at a time: a path of levels across the landscape -->
             <div id="adventureMap">
-                <div class="adventure-intro">
-                    <div>
-                        <h2>Maths Adventure</h2>
-                        <p>Finish a level to unlock the next one. Can you collect all the stars?</p>
+                <div class="world-sign">
+                    <button class="world-arrow" id="worldPrevBtn" aria-label="Previous world">◀</button>
+                    <div class="world-words">
+                        <h2 id="worldName"></h2>
+                        <p id="worldBlurb"></p>
                     </div>
-                    <button class="btn-submit" id="adventureContinueBtn">Play</button>
+                    <button class="world-arrow" id="worldNextBtn" aria-label="Next world">▶</button>
                 </div>
-                <div class="group-tabs" id="groupTabs"></div>
-                <div id="worldList"></div>
-                <button class="btn-secondary adventure-reset" id="adventureResetBtn">Start the adventure again</button>
+                <div class="world-stage" id="worldStage"></div>
+                <div class="level-panel" id="levelPanel" aria-live="polite"></div>
+                <nav class="world-dock" id="worldDock" aria-label="Worlds"></nav>
             </div>
 
             <!-- Short lesson before a topic level -->
             <div id="adventureLesson" class="play-card lesson-card" hidden></div>
 
             <!-- Playing a level -->
-            <div id="adventurePlay" class="play-card" hidden>
+            <div id="adventurePlay" hidden>
                 <div class="play-top">
-                    <button class="btn-secondary" id="playQuitBtn">✕ Map</button>
-                    <div class="play-title" id="playTitle"></div>
+                    <button class="round-btn" id="playQuitBtn" aria-label="Back to the map">✕</button>
+                    <div class="play-track" id="playTrack" role="img"></div>
                     <div class="play-hearts" id="playHearts" role="img"></div>
                 </div>
-                <div class="play-progress"><div class="play-progress-fill" id="playProgress"></div></div>
 
                 <div class="boss-arena" id="bossArena">
-                    <div class="boss-face" id="bossFace"></div>
                     <div class="boss-health">
                         <span id="bossName"></span>
                         <div class="boss-bar"><div class="boss-bar-fill" id="bossBar"></div></div>
                     </div>
+                    <div class="boss-face" id="bossFace"></div>
                 </div>
 
-                <div class="play-instruction" id="playInstruction"></div>
-                <p class="play-story" id="playStory"></p>
-                <div class="play-visual" id="playVisual" aria-hidden="true"></div>
-                <div class="play-prompt" id="playPrompt"></div>
-                <div id="playAnswers"></div>
-                <div class="play-feedback" id="playFeedback" role="status"></div>
-
-                <div class="play-bottom">
-                    <button class="btn-secondary" id="playHintBtn"></button>
-                    <span class="play-combo" id="playCombo"></span>
-                    <button class="btn-submit play-next" id="playNextBtn" hidden>Got it ➔</button>
+                <div class="play-card" id="playCard">
+                    <div class="play-instruction" id="playInstruction"></div>
+                    <p class="play-story" id="playStory"></p>
+                    <div class="play-body">
+                        <div class="play-toy" id="playToy" aria-hidden="true"></div>
+                        <div class="play-side">
+                            <div class="play-prompt" id="playPrompt"></div>
+                            <div id="playAnswers"></div>
+                        </div>
+                    </div>
+                    <div class="play-feedback" id="playFeedback" role="status"></div>
+                    <div class="play-bottom">
+                        <button class="btn-secondary" id="playHintBtn"></button>
+                        <span class="play-combo" id="playCombo"></span>
+                        <button class="btn-submit play-next" id="playNextBtn" hidden>Got it ➔</button>
+                    </div>
                 </div>
             </div>
 
@@ -202,7 +208,7 @@
                         <span style="font-size: 0.85rem; color: var(--text-muted);">Timed Paper Challenge</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 1rem;">
-                        <div style="background: #eef2ff; color: var(--primary); font-weight: 800; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 1.1rem;" id="timerDisplay">
+                        <div style="background: var(--primary-soft); color: var(--primary); font-weight: 800; padding: 0.4rem 0.8rem; border-radius: 12px; font-size: 1.1rem;" id="timerDisplay">
                             ⏱️ 00:00
                         </div>
                         <button class="btn-submit" style="height: 42px; font-size: 0.95rem; padding: 0 1rem;" onclick="finishAndEvaluatePaper()">
@@ -232,7 +238,7 @@
                             type="number" 
                             class="answer-input" 
                             id="examAnswerInput" 
-                            placeholder="Type answer..." 
+                            placeholder="?" 
                             oninput="handleExamAnswerInput(this.value)"
                             onkeydown="if(event.key==='Enter'){ event.preventDefault(); nextQuestion(); }"
                         >
@@ -267,7 +273,7 @@
                 <div class="grid-legend">
                     <div class="legend-item"><div class="legend-dot" style="background: #10b981;"></div> Answered</div>
                     <div class="legend-item"><div class="legend-dot" style="background: #e2e8f0;"></div> Unanswered</div>
-                    <div class="legend-item"><div class="legend-dot" style="background: #818cf8;"></div> Current</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--primary);"></div> Current</div>
                     <div class="legend-item"><div class="legend-dot" style="background: #f59e0b;"></div> Flagged</div>
                 </div>
             </div>
@@ -277,7 +283,7 @@
         <section id="section-dashboard" class="dashboard-container" style="display: none;">
             
             <!-- Result Banner / Congratulations -->
-            <div style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border-radius: var(--radius-lg); padding: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-pop);">
+            <div style="background: var(--primary); color: white; border-radius: var(--radius-lg); padding: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-pop);">
                 <div>
                     <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85;">Performance Report</span>
                     <h2 id="dashBadgeTitle" style="font-size: 2rem; font-weight: 800; margin: 0.3rem 0;">🏆 Math Champion!</h2>
@@ -287,7 +293,7 @@
                     <button class="btn-submit" style="background: white; color: var(--primary); box-shadow: none;" onclick="retryWrongQuestions()" id="btnRetryWrongs">
                         🔄 Practice Wrongs Only
                     </button>
-                    <button class="btn-submit" style="background: #10b981;" onclick="openGeneratorModal()">
+                    <button class="btn-submit" onclick="openGeneratorModal()">
                         ⚡ New 200-Paper
                     </button>
                 </div>
@@ -568,38 +574,44 @@
             </p>
 
             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
-                <div class="avatar-card-pick" onclick="setAvatar('🐱', 'Astro Cat', '#f59e0b')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🐱', 'Astro Cat', '#f59e0b')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🐱</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Astro Cat</div>
                 </div>
-                <div class="avatar-card-pick" onclick="setAvatar('🤖', 'Robo-Math', '#06b6d4')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🤖', 'Robo-Math', '#06b6d4')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🤖</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Robo-Math</div>
                 </div>
-                <div class="avatar-card-pick" onclick="setAvatar('🥷', 'Number Ninja', '#10b981')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🥷', 'Number Ninja', '#10b981')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🥷</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Number Ninja</div>
                 </div>
-                <div class="avatar-card-pick" onclick="setAvatar('🐲', 'Flame Dragon', '#ef4444')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🐲', 'Flame Dragon', '#ef4444')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🐲</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Flame Dragon</div>
                 </div>
-                <div class="avatar-card-pick" onclick="setAvatar('🦊', 'Cyber Fox', '#8b5cf6')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🦊', 'Cyber Fox', '#8b5cf6')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🦊</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Cyber Fox</div>
                 </div>
-                <div class="avatar-card-pick" onclick="setAvatar('🧙‍♂️', 'Math Wizard', '#3b82f6')" style="cursor: pointer; padding: 0.8rem; border: 2px solid #e2e8f0; border-radius: 14px;">
+                <div class="avatar-card-pick" onclick="setAvatar('🧙‍♂️', 'Math Wizard', '#3b82f6')" style="cursor: pointer; padding: 0.8rem; border: 2px solid var(--border-color); border-radius: 14px;">
                     <div style="font-size: 2.5rem;">🧙‍♂️</div>
                     <div style="font-weight: 700; font-size: 0.85rem; margin-top: 0.3rem;">Math Wizard</div>
                 </div>
             </div>
 
-            <button type="button" class="btn-secondary" style="margin: 0 auto;" onclick="closeAvatarModal()">Close</button>
+            <div class="modal-actions" style="justify-content: space-between;">
+                <button type="button" class="btn-secondary" id="adventureResetBtn">Start the adventure again</button>
+                <button type="button" class="btn-secondary" onclick="closeAvatarModal()">Close</button>
+            </div>
         </div>
     </div>
 
     <!-- Scripts -->
     <script src="/static/js/audio.js"></script>
+    <script src="/static/js/scenes.js"></script>
+    <script src="/static/js/drag.js"></script>
+    <script src="/static/js/toys.js"></script>
     <script src="/static/js/app.js"></script>
     <script src="/static/js/adventure.js"></script>
 </body>

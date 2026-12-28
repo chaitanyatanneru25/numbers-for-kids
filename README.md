@@ -7,9 +7,10 @@ An interactive, gamified math practice application and analytical dashboard desi
 ## 🌟 Key Features
 
 ### 🗺️ Adventure Mode (40 levels)
-A level map with 8 worlds of 5 levels, each ending with a boss level:
+An illustrated map for each of 8 worlds. Tap a level and your hero walks there, or swipe to visit another world. Each world has 5 levels and ends with a boss level:
 - **🔢 Number skills**, unlocked one level after another: 🌻 Number Meadow (+ and - up to 20), 🌴 Times Table Jungle (× and ÷), 🏜️ Double-Digit Desert, 🌌 Galaxy of Hundreds (hundreds and order of operations).
 - **📐 Maths topics**, all open from the start: 🏙️ Shape City (area and perimeter), 🏝️ Percent Island (percentages, sales and price rises), 🏔️ Money Mountain (simple and compound interest), 🏁 Speedway (speed, distance and time). Topic levels start with a short lesson and use word problems with pictures.
+- **Hands-on answers**: drag (or tap) tiles into the sum, and swipe true or false. Toys help with the working out: count apples, pop balloons, paint area tiles, tap the sides of a shape, fill a percentage bar, tap coins and drive along a road.
 - **7 kinds of question**: tap the answer, number pad, missing number, true or false, `<` `=` `>`, tap two tiles that make a target, and a percentage slider.
 - **Hearts and stars**: 3 hearts per level. Each heart left at the end earns a star, and one star unlocks the next level.
 - **Hints, combos, XP and ranks**: 3 hints per level that explain how to work it out without giving the answer.
@@ -119,9 +120,14 @@ Maths-for-Kid/
 │   └── print_paper.html   # Clean printable 4-column worksheet & answer key
 ├── static/
 │   ├── css/
-│   │   └── style.css      # Vibrant, gamified stylesheet
+│   │   ├── style.css      # Shared look: menu, cards, buttons, Quest, 200-Paper, Dashboard
+│   │   └── adventure.css  # Adventure maps, questions, toys and results
+│   ├── fonts/             # Baloo 2 (open licence), stored here so it works offline
 │   └── js/
-│       ├── adventure.js   # Adventure mode: level map, question types, hearts, stars, XP
+│       ├── adventure.js   # Adventure mode: world maps, questions, hearts, stars, XP
+│       ├── scenes.js      # Draws the landscape for each world
+│       ├── toys.js        # Hands-on pictures that help with a question
+│       ├── drag.js        # Dragging with mouse, finger or pen
 │       ├── audio.js       # Offline Web Audio API sound synthesizer
 │       └── app.js         # Frontend app logic, scratchpad, timer, confetti, state
 └── papers/                # Directory storing batch generated JSON papers

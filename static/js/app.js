@@ -39,9 +39,7 @@ function switchTab(tab) {
         section.style.display = (tab === 'exam') ? 'grid' : (tab === 'dashboard' ? 'flex' : 'flex');
     }
 
-    if (tab === 'adventure') {
-        window.adventure.onShow();
-    } else if (tab === 'quest') {
+    if (tab === 'quest') {
         renderQuestQuestion();
     } else if (tab === 'exam') {
         renderExamQuestion();
