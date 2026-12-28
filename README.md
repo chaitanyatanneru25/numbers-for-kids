@@ -6,15 +6,16 @@ An interactive, gamified math practice application and analytical dashboard desi
 
 ## 🌟 Key Features
 
-### 🗺️ Adventure Mode (20 levels)
-A level map the student plays through one level at a time:
-- **4 worlds of 5 levels**: 🌻 Number Meadow (+ and - up to 20), 🌴 Times Table Jungle (× and ÷), 🏜️ Double-Digit Desert, 🌌 Galaxy of Hundreds (hundreds and order of operations). Each world ends with a boss level.
-- **6 kinds of question**: tap the answer, number pad, missing number, true or false, `<` `=` `>`, and tap two tiles that make a target.
+### 🗺️ Adventure Mode (40 levels)
+A level map with 8 worlds of 5 levels, each ending with a boss level:
+- **🔢 Number skills**, unlocked one level after another: 🌻 Number Meadow (+ and - up to 20), 🌴 Times Table Jungle (× and ÷), 🏜️ Double-Digit Desert, 🌌 Galaxy of Hundreds (hundreds and order of operations).
+- **📐 Maths topics**, all open from the start: 🏙️ Shape City (area and perimeter), 🏝️ Percent Island (percentages, sales and price rises), 🏔️ Money Mountain (simple and compound interest), 🏁 Speedway (speed, distance and time). Topic levels start with a short lesson and use word problems with pictures.
+- **7 kinds of question**: tap the answer, number pad, missing number, true or false, `<` `=` `>`, tap two tiles that make a target, and a percentage slider.
 - **Hearts and stars**: 3 hearts per level. Each heart left at the end earns a star, and one star unlocks the next level.
 - **Hints, combos, XP and ranks**: 3 hints per level that explain how to work it out without giving the answer.
 - Stars, XP and the chosen avatar are saved in the browser, so they stay on that computer and browser.
 
-To change or add levels, edit `_LEVEL_ROWS` in `levels.py`.
+To change or add levels, edit `_LEVEL_ROWS` in `levels.py`. The word problems are in `topics.py`.
 
 ### 1. Three Progressive Difficulty Levels
 - **🟢 Basic (Single Digit)**: Operands from $1$ to $9$ (e.g., $7 + 8$, $9 - 4$, $6 \times 7$, $45 \div 5$).
@@ -106,6 +107,7 @@ Maths-for-Kid/
 ├── app.py                 # Flask server with REST APIs for evaluation & history
 ├── generator.py           # Core math problem generator using Python's random module
 ├── levels.py              # Adventure worlds, levels and interactive question generator
+├── topics.py              # Word problems: area, perimeter, percentages, interest, speed
 ├── test_levels.py         # Unit tests for Adventure levels and answers
 ├── test_generator.py      # Unit tests for generator logic and difficulty constraints
 ├── test_app.py            # Integration tests for API routes and evaluation engine

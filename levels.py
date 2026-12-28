@@ -1,14 +1,15 @@
 """
 Maths for Kid - Adventure Levels
 Defines the worlds and levels of Adventure mode, and generates the interactive
-questions (tap an answer, number pad, missing number, true/false, compare, pairs)
-for each level.
+questions (tap an answer, number pad, missing number, true/false, compare, pairs,
+percentage slider) for each level. Word problems for the topic worlds are in topics.py.
 """
 
 import random
 from typing import Any, Dict, List, Optional, Tuple
 
 from generator import OP_ADD, OP_SUB, OP_MUL, OP_DIV, OP_SYMBOLS
+from topics import TopicProblems
 
 OP_ORDER = "order_of_operations"
 
@@ -19,17 +20,33 @@ KIND_MISSING = "missing"      # Find the missing number inside the sum
 KIND_TRUE_FALSE = "truefalse"  # Is this sum right?
 KIND_COMPARE = "compare"      # Choose <, = or >
 KIND_PAIR = "pair"            # Tap two number tiles that make the target
+KIND_SLIDER = "slider"        # Slide a bar to the answer
 
 HEARTS_PER_LEVEL = 3
 QUESTIONS_PER_LEVEL = 10
 QUESTIONS_PER_BOSS = 12
 
+GROUP_NUMBERS = "numbers"
+GROUP_TOPICS = "topics"
+
+GROUPS = [
+    {"id": GROUP_NUMBERS, "name": "Number skills", "emoji": "🔢"},
+    {"id": GROUP_TOPICS, "name": "Maths topics", "emoji": "📐"},
+]
+
+# Number worlds unlock one after another. Every topic world is open from the start.
 WORLDS = [
     {"id": 1, "name": "Number Meadow", "emoji": "🌻", "blurb": "Adding and taking away up to 20"},
     {"id": 2, "name": "Times Table Jungle", "emoji": "🌴", "blurb": "Times tables and sharing equally"},
     {"id": 3, "name": "Double-Digit Desert", "emoji": "🏜️", "blurb": "Bigger sums with tens and ones"},
     {"id": 4, "name": "Galaxy of Hundreds", "emoji": "🌌", "blurb": "Hundreds and mixed operations"},
+    {"id": 5, "name": "Shape City", "emoji": "🏙️", "blurb": "Area and perimeter"},
+    {"id": 6, "name": "Percent Island", "emoji": "🏝️", "blurb": "Percentages, sales and price rises"},
+    {"id": 7, "name": "Money Mountain", "emoji": "🏔️", "blurb": "Simple and compound interest"},
+    {"id": 8, "name": "Speedway", "emoji": "🏁", "blurb": "Speed, distance and time"},
 ]
+for _world in WORLDS:
+    _world["group"] = GROUP_NUMBERS if _world["id"] <= 4 else GROUP_TOPICS
 
 Range = Tuple[int, int]
 
@@ -50,6 +67,19 @@ _CALM = [KIND_CHOICE, KIND_TYPE, KIND_CHOICE, KIND_TRUE_FALSE]
 _MIXED = [KIND_CHOICE, KIND_TYPE, KIND_MISSING, KIND_TRUE_FALSE, KIND_COMPARE]
 _PAIRS = _MIXED + [KIND_PAIR]
 _ORDER = [KIND_CHOICE, KIND_TYPE, KIND_TRUE_FALSE, KIND_COMPARE]
+_TOPIC = [KIND_CHOICE, KIND_TYPE, KIND_CHOICE, KIND_TRUE_FALSE, KIND_TYPE]
+_SLIDE = [KIND_SLIDER, KIND_CHOICE, KIND_TYPE, KIND_SLIDER, KIND_TRUE_FALSE]
+
+
+def _topics(*names: str) -> List[Dict[str, Any]]:
+    """Problems a topic level can ask, named after the methods of TopicProblems."""
+    return [{"topic": name} for name in names]
+
+
+def _lesson(rule: str, example: str) -> Dict[str, Any]:
+    """Shown before the level starts: the rule in one line and a worked example."""
+    return {"lesson": {"rule": rule, "example": example}}
+
 
 # (world, name, emoji, specs, kinds, extras)
 _LEVEL_ROWS = [
@@ -83,6 +113,64 @@ _LEVEL_ROWS = [
         _spec(OP_MUL, (101, 500), (3, 12)), _spec(OP_DIV, (4, 20), (15, 50)),
         _spec(OP_ORDER, (5, 40), (3, 12)),
     ], _MIXED, {"boss": True}),
+
+    (5, "Around the Block", "🚧", _topics("perimeter_rectangle", "perimeter_square"), _TOPIC, _lesson(
+        "Perimeter is the distance all the way around a shape. Add up every side.",
+        "A rectangle 6 cm long and 4 cm wide: 6 + 4 + 6 + 4 = 20 cm")),
+    (5, "Floor Plans", "🧱", _topics("area_rectangle", "area_square", "side_from_area"), _TOPIC, _lesson(
+        "Area is the space inside a shape. For a rectangle: Area = length × width.",
+        "A rectangle 6 cm long and 4 cm wide: 6 × 4 = 24 cm²")),
+    (5, "Triangle Towers", "🔺", _topics("area_triangle"), _TOPIC, _lesson(
+        "A triangle covers half of a rectangle. Area = base × height ÷ 2.",
+        "Base 8 cm, height 5 cm: 8 × 5 = 40, then 40 ÷ 2 = 20 cm²")),
+    (5, "Cut Corners", "🧩", _topics("area_l_shape", "perimeter_l_shape", "side_from_perimeter"), _TOPIC, _lesson(
+        "For a shape with a corner cut out, find the whole rectangle first, then take away the corner.",
+        "An 8 m by 6 m room with a 3 m by 2 m corner cut out: 48 - 6 = 42 m²")),
+    (5, "Skyscraper Giant", "🦍", _topics(
+        "perimeter_rectangle", "area_rectangle", "area_triangle", "area_l_shape", "side_from_area", "side_from_perimeter",
+    ), _TOPIC, {"boss": True}),
+
+    (6, "Handy Percents", "🥥", _topics("percent_easy"), _SLIDE, _lesson(
+        "Per cent means out of 100. 50% is a half, 25% is a quarter and 10% is a tenth.",
+        "25% of 80: 80 ÷ 4 = 20")),
+    (6, "Any Percent", "🐠", _topics("percent_any"), _TOPIC, _lesson(
+        "Find 10% first by dividing by 10. Then build up to the percentage you need.",
+        "35% of 60: 10% is 6, so 30% is 18 and 5% is 3. 18 + 3 = 21")),
+    (6, "What Percent?", "🐢", _topics("what_percent"), _SLIDE, _lesson(
+        "To turn a score into a percentage, work out what it would be out of 100.",
+        "15 out of 20: 20 × 5 = 100, so 15 × 5 = 75%")),
+    (6, "Sale Day", "🏷️", _topics("percent_off", "percent_more"), _TOPIC, _lesson(
+        "Work out the percentage first. Take it away for a sale, or add it on for a price rise.",
+        "20% off 50 coins: 20% of 50 is 10, so 50 - 10 = 40 coins")),
+    (6, "Percent Pirate", "🏴‍☠️", _topics("percent_any", "percent_off", "what_percent", "percent_more"), _TOPIC, {"boss": True}),
+
+    (7, "Piggy Bank", "🐷", _topics("interest_one_year"), _TOPIC, _lesson(
+        "Interest is extra money the bank pays you for saving. It is a percentage of what you put in.",
+        "200 coins at 5% for 1 year: 200 × 5 ÷ 100 = 10 coins")),
+    (7, "Years Go By", "📅", _topics("interest_years"), _TOPIC, _lesson(
+        "With simple interest you get the same amount every year. Interest = start × rate × years ÷ 100.",
+        "200 coins at 5% for 3 years: 10 coins a year, so 3 × 10 = 30 coins")),
+    (7, "Total Treasure", "💎", _topics("interest_total"), _TOPIC, _lesson(
+        "Total = the coins you started with + all the interest.",
+        "200 coins with 30 coins of interest: 200 + 30 = 230 coins")),
+    (7, "Snowball Savings", "⛄", _topics("compound_interest"), _TOPIC, _lesson(
+        "With compound interest, each year's interest is worked out on the new total, so it grows faster.",
+        "100 coins at 10%: after year 1 you have 110. Year 2 adds 11, so you have 121 coins")),
+    (7, "Treasure Dragon", "🐉", _topics("interest_one_year", "interest_years", "interest_total", "compound_interest"), _TOPIC, {"boss": True}),
+
+    (8, "How Far?", "🚗", _topics("find_distance"), _TOPIC, _lesson(
+        "Distance = speed × time.",
+        "A car at 50 km/h for 3 hours: 50 × 3 = 150 km")),
+    (8, "How Fast?", "🚴", _topics("find_speed"), _TOPIC, _lesson(
+        "Speed = distance ÷ time.",
+        "A cyclist covers 60 km in 4 hours: 60 ÷ 4 = 15 km/h")),
+    (8, "How Long?", "⏱️", _topics("find_time"), _TOPIC, _lesson(
+        "Time = distance ÷ speed.",
+        "A train covers 200 km at 100 km/h: 200 ÷ 100 = 2 hours")),
+    (8, "Minute Race", "🏎️", _topics("distance_in_minutes", "time_in_minutes"), _TOPIC, _lesson(
+        "km/h means km in 60 minutes. 30 minutes is a half of that and 15 minutes is a quarter.",
+        "60 km/h for 15 minutes: 60 ÷ 4 = 15 km")),
+    (8, "Lightning Cheetah", "🐆", _topics("find_distance", "find_speed", "find_time", "distance_in_minutes"), _TOPIC, {"boss": True}),
 ]
 
 LEVELS_LIST: List[Dict[str, Any]] = [
@@ -95,15 +183,23 @@ LEVELS_LIST: List[Dict[str, Any]] = [
         "kinds": kinds,
         "boss": extras.get("boss", False),
         "visual": extras.get("visual", False),
+        "lesson": extras.get("lesson"),
     }
     for number, (world, name, emoji, specs, kinds, extras) in enumerate(_LEVEL_ROWS, 1)
 ]
 LEVELS_BY_ID = {level["id"]: level for level in LEVELS_LIST}
 
+# "open" levels can be played straight away: level 1, and the first level of each topic
+_open_worlds = {1} | {world["id"] for world in WORLDS if world["group"] == GROUP_TOPICS}
+for _level in LEVELS_LIST:
+    _before = LEVELS_BY_ID.get(_level["id"] - 1)
+    _is_first = _before is None or _before["world"] != _level["world"]
+    _level["open"] = _is_first and _level["world"] in _open_worlds
+
 
 def public_level(level: Dict[str, Any]) -> Dict[str, Any]:
     """The part of a level the browser needs to draw the map."""
-    return {key: level[key] for key in ("id", "world", "name", "emoji", "boss")}
+    return {key: level[key] for key in ("id", "world", "name", "emoji", "boss", "open")}
 
 
 class AdventureGenerator:
@@ -111,6 +207,7 @@ class AdventureGenerator:
 
     def __init__(self, seed: Optional[int] = None):
         self.rng = random.Random(seed)
+        self.topics = TopicProblems(self.rng)
 
     def generate_level(self, level_id: int) -> Dict[str, Any]:
         """Generate all questions for one level. Raises KeyError for an unknown level."""
@@ -128,14 +225,24 @@ class AdventureGenerator:
         for number, (kind, spec) in enumerate(zip(kinds, specs), 1):
             question = self._question(kind, spec, level["visual"])
             for _ in range(40):
-                if question["prompt"] not in seen:
+                if self._key(question) not in seen:
                     break
                 question = self._question(kind, spec, level["visual"])
-            seen.add(question["prompt"])
+            seen.add(self._key(question))
             question["id"] = number
             questions.append(question)
 
-        return {**public_level(level), "hearts": HEARTS_PER_LEVEL, "questions": questions}
+        return {
+            **public_level(level),
+            "lesson": level["lesson"],
+            "hearts": HEARTS_PER_LEVEL,
+            "questions": questions,
+        }
+
+    @staticmethod
+    def _key(question: Dict[str, Any]) -> str:
+        """What makes a question feel like a repeat."""
+        return question.get("story") or question["prompt"]
 
     # --- Sums ---
 
@@ -225,6 +332,8 @@ class AdventureGenerator:
     # --- Questions ---
 
     def _question(self, kind: str, spec: Dict[str, Any], visual: bool) -> Dict[str, Any]:
+        if "topic" in spec:
+            return self._topic_question(kind, spec["topic"])
         if kind == KIND_PAIR:
             if spec["operation"] in (OP_ADD, OP_MUL):
                 return self._pair_question(spec)
@@ -271,6 +380,50 @@ class AdventureGenerator:
         if visual and kind in (KIND_CHOICE, KIND_TYPE):
             question["visual"] = {"operation": sum_["operation"], "a": sum_["a"], "b": sum_["b"]}
         return question
+
+    def _topic_question(self, kind: str, topic: str) -> Dict[str, Any]:
+        problem = self.topics.build(topic)
+        answer, label = problem["answer"], problem["label"]
+        unit = f" {problem['unit']}" if problem["unit"] else ""
+        question = {
+            "kind": kind,
+            "operation": problem["operation"],
+            "instruction": "Work it out!",
+            "story": problem["story"],
+            "figure": problem["figure"],
+            "prompt": f"{label} = ?{unit}",
+            "answer": answer,
+            "hint": problem["hint"],
+            "explanation": problem["explanation"],
+        }
+
+        if kind == KIND_CHOICE:
+            question["instruction"] = "Tap the right answer"
+            question["options"] = self._topic_near_misses(problem, 3) + [answer]
+            self.rng.shuffle(question["options"])
+        elif kind == KIND_TRUE_FALSE:
+            is_true = self.rng.random() < 0.5
+            shown = answer if is_true else self._topic_near_misses(problem, 1)[0]
+            question["instruction"] = "Is this answer right?"
+            question["prompt"] = f"{label} = {shown}{unit}".replace(" %", "%")
+            question["options"] = ["True", "False"]
+            question["answer"] = "True" if is_true else "False"
+        elif kind == KIND_SLIDER:
+            top = 100 if problem["figure"]["percent"] == "?" else problem["figure"]["total"]
+            question["instruction"] = "Slide to the answer"
+            question["slider"] = {"max": top, "step": top // 20}
+        return question
+
+    def _topic_near_misses(self, problem: Dict[str, Any], count: int) -> List[int]:
+        """Common mistakes first, then nearby numbers that are as round as the answer."""
+        answer = problem["answer"]
+        traps = [trap for trap in dict.fromkeys(problem["traps"]) if trap > 0 and trap != answer]
+        step = next((size for size in (100, 10, 5) if answer % size == 0 and answer > size), 1)
+        nearby = [answer + slip * step for slip in (-2, -1, 1, 2, 3)]
+        nearby = [n for n in nearby if n > 0 and n not in traps and not (problem["unit"] == "%" and n > 100)]
+        self.rng.shuffle(nearby)
+        self.rng.shuffle(traps)
+        return (traps[:2] + nearby)[:count]
 
     def _hide_a_number(self, sum_: Dict[str, Any]) -> Dict[str, Any]:
         """Turn 7 + 5 = 12 into ? + 5 = 12 or 7 + ? = 12."""

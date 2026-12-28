@@ -60,7 +60,7 @@
                 </div>
             </div>
 
-            <div class="star-total" id="starTotal">⭐ 0 / 60</div>
+            <div class="star-total" id="starTotal">⭐ 0 / 120</div>
 
             <div class="paper-status">
                 <div class="streak-counter" id="streakBox">
@@ -85,9 +85,13 @@
                     </div>
                     <button class="btn-submit" id="adventureContinueBtn">Play</button>
                 </div>
+                <div class="group-tabs" id="groupTabs"></div>
                 <div id="worldList"></div>
                 <button class="btn-secondary adventure-reset" id="adventureResetBtn">Start the adventure again</button>
             </div>
+
+            <!-- Short lesson before a topic level -->
+            <div id="adventureLesson" class="play-card lesson-card" hidden></div>
 
             <!-- Playing a level -->
             <div id="adventurePlay" class="play-card" hidden>
@@ -107,6 +111,7 @@
                 </div>
 
                 <div class="play-instruction" id="playInstruction"></div>
+                <p class="play-story" id="playStory"></p>
                 <div class="play-visual" id="playVisual" aria-hidden="true"></div>
                 <div class="play-prompt" id="playPrompt"></div>
                 <div id="playAnswers"></div>

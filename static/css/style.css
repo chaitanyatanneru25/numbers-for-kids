@@ -1016,6 +1016,10 @@ body:not([data-tab="adventure"]) .star-total {
 
 .world-2 { --world: #0f766e; --world-soft: #ccfbf1; }
 .world-3 { --world: #b45309; --world-soft: #ffedd5; }
+.world-5 { --world: #be185d; --world-soft: #fce7f3; }
+.world-6 { --world: #0369a1; --world-soft: #e0f2fe; }
+.world-7 { --world: #6d28d9; --world-soft: #ede9fe; }
+.world-8 { --world: #b91c1c; --world-soft: #fee2e2; }
 .world-4 { --world: #4338ca; --world-soft: #e0e7ff; }
 
 .world-head {
@@ -1419,11 +1423,221 @@ body:not([data-tab="adventure"]) .star-total {
 }
 
 .level-node:focus-visible,
+.group-tab:focus-visible,
+.answer-slider:focus-visible,
 .answer-tile:focus-visible,
 .pad-key:focus-visible,
 .play-card .btn-submit:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 3px;
+}
+
+/* Maths topics: tabs, lessons, stories and pictures */
+.group-tabs {
+    display: flex;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.group-tab {
+    flex: 1;
+    padding: 0.8rem 0.5rem;
+    border: 2px solid #c7d2fe;
+    border-radius: 16px;
+    background: white;
+    color: var(--primary-dark);
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.group-tab[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+}
+
+.lesson-card h2 {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.lesson-rule {
+    margin: 0.8rem auto;
+    max-width: 480px;
+    font-size: 1.15rem;
+    line-height: 1.5;
+}
+
+.lesson-example {
+    margin: 0 auto;
+    padding: 0.9rem 1.1rem;
+    max-width: 480px;
+    background: #eef2ff;
+    border-radius: 14px;
+    color: var(--primary-dark);
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+.play-story {
+    margin: 0.5rem auto 0;
+    max-width: 520px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.play-prompt.with-story {
+    margin: 0.8rem 0 1.1rem;
+    font-size: clamp(1.5rem, 6vw, 2.2rem);
+}
+
+.shape-picture {
+    width: 100%;
+    max-width: 360px;
+}
+
+.shape-fill {
+    fill: #c7d2fe;
+    stroke: var(--primary);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.shape-cut {
+    fill: none;
+    stroke: #94a3b8;
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+}
+
+.shape-height {
+    stroke: var(--primary-dark);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+}
+
+.shape-label {
+    fill: #1e1b4b;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.percent-picture,
+.road-picture {
+    width: 100%;
+    max-width: 440px;
+}
+
+.percent-bar {
+    height: 40px;
+    background: #e2e8f0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.percent-fill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    background: #fbbf24;
+    color: #451a03;
+    font-weight: 800;
+}
+
+.percent-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.road {
+    position: relative;
+    height: 54px;
+    margin-bottom: 0.7rem;
+    background: linear-gradient(#475569, #475569) bottom / 100% 16px no-repeat;
+    border-radius: 6px;
+    font-size: 2rem;
+    overflow: hidden;
+}
+
+.road-traveller {
+    position: absolute;
+    bottom: 8px;
+    left: 4%;
+    animation: drive 2.4s ease-in-out both;
+}
+
+/* Most vehicle emoji face left, but the finish line is on the right */
+.road-traveller.flipped {
+    transform: scaleX(-1);
+}
+
+.road-flag {
+    position: absolute;
+    bottom: 8px;
+    right: 3%;
+}
+
+@keyframes drive {
+    from { left: 4%; }
+    to { left: 72%; }
+}
+
+.fact-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.fact-chip {
+    padding: 0.4rem 0.8rem;
+    background: #fef3c7;
+    border-radius: 12px;
+    color: #78350f;
+    font-weight: 700;
+}
+
+.answers-slider {
+    gap: 0.4rem;
+}
+
+.answer-slider {
+    appearance: none;
+    width: 100%;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(to right, #fbbf24 var(--filled, 0%), #e2e8f0 var(--filled, 0%));
+    cursor: pointer;
+}
+
+.answer-slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 30px;
+    height: 50px;
+    border: 3px solid white;
+    border-radius: 12px;
+    background: var(--primary);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.answer-slider::-moz-range-thumb {
+    width: 26px;
+    height: 46px;
+    border: 3px solid white;
+    border-radius: 12px;
+    background: var(--primary);
+}
+
+.slider-check {
+    justify-self: center;
+    height: 52px;
+    margin-top: 0.6rem;
 }
 
 /* Level results */

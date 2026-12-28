@@ -16,7 +16,7 @@ from generator import (
     LEVEL_BASIC, LEVEL_MEDIUM, LEVEL_ADVANCE, LEVELS,
     OP_ADD, OP_SUB, OP_MUL, OP_DIV, OPERATIONS, OP_SYMBOLS, LEVEL_LABELS
 )
-from levels import AdventureGenerator, LEVELS_LIST, LEVELS_BY_ID, WORLDS, public_level
+from levels import AdventureGenerator, LEVELS_LIST, LEVELS_BY_ID, WORLDS, GROUPS, public_level
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "maths-for-kid-super-secret-key-2026"
@@ -296,6 +296,7 @@ def api_levels():
     """List the Adventure worlds and levels for the map."""
     return jsonify({
         "status": "success",
+        "groups": GROUPS,
         "worlds": WORLDS,
         "levels": [public_level(level) for level in LEVELS_LIST]
     })

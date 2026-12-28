@@ -86,8 +86,8 @@ class TestMathsForKidApp(unittest.TestCase):
     def test_levels_api(self):
         data = self.client.get('/api/levels').get_json()
         self.assertEqual(data["status"], "success")
-        self.assertEqual(len(data["worlds"]), 4)
-        self.assertEqual([lvl["id"] for lvl in data["levels"]], list(range(1, 21)))
+        self.assertEqual(len(data["worlds"]), 8)
+        self.assertEqual([lvl["id"] for lvl in data["levels"]], list(range(1, 41)))
 
     def test_play_level_api(self):
         res = self.client.get('/api/levels/1/play')
@@ -98,7 +98,7 @@ class TestMathsForKidApp(unittest.TestCase):
         self.assertEqual(len(level["questions"]), 10)
 
     def test_play_unknown_level(self):
-        for level_id in (0, 21):
+        for level_id in (0, 41):
             self.assertEqual(self.client.get(f'/api/levels/{level_id}/play').status_code, 404)
 
 if __name__ == "__main__":
