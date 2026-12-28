@@ -308,7 +308,7 @@ window.adventure = (() => {
         const across = f.length || f.side || f.base;
         const known = f.width || f.side || f.height;
         const up = known === '?' ? across * 0.6 : known; // Do not give the answer away
-        const scale = Math.min(210 / across, 120 / up);
+        const scale = Math.min((f.shape === 'triangle' ? 150 : 210) / across, 120 / up);
         const w = across * scale;
         const h = up * scale;
         const x = (320 - w) / 2;

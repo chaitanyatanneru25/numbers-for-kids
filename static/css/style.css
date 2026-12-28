@@ -1718,7 +1718,7 @@ body:not([data-tab="adventure"]) .star-total {
     50% { box-shadow: 0 5px 0 var(--world), 0 0 0 10px rgba(245, 158, 11, 0.25); }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1160px) {
     .navbar {
         flex-wrap: wrap;
         gap: 0.6rem;
