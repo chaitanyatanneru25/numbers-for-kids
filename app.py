@@ -16,6 +16,7 @@ from generator import (
     LEVEL_BASIC, LEVEL_MEDIUM, LEVEL_ADVANCE, LEVELS,
     OP_ADD, OP_SUB, OP_MUL, OP_DIV, OPERATIONS, OP_SYMBOLS, LEVEL_LABELS
 )
+from levels import AdventureGenerator, LEVELS_LIST, LEVELS_BY_ID, WORLDS, public_level
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "maths-for-kid-super-secret-key-2026"
@@ -29,6 +30,7 @@ os.makedirs(PAPERS_DIR, exist_ok=True)
 # In-memory storage of recent generated papers: paper_id -> paper_dict
 RECENT_PAPERS: Dict[str, Dict[str, Any]] = {}
 generator = MathProblemGenerator()
+adventure = AdventureGenerator()
 
 
 def load_history() -> List[Dict[str, Any]]:
@@ -286,6 +288,27 @@ def api_evaluate_paper():
     return jsonify({
         "status": "success",
         "evaluation": evaluation
+    })
+
+
+@app.route("/api/levels", methods=["GET"])
+def api_levels():
+    """List the Adventure worlds and levels for the map."""
+    return jsonify({
+        "status": "success",
+        "worlds": WORLDS,
+        "levels": [public_level(level) for level in LEVELS_LIST]
+    })
+
+
+@app.route("/api/levels/<int:level_id>/play", methods=["GET"])
+def api_play_level(level_id: int):
+    """Generate a fresh set of questions for one Adventure level."""
+    if level_id not in LEVELS_BY_ID:
+        return jsonify({"status": "error", "message": "Level not found."}), 404
+    return jsonify({
+        "status": "success",
+        "level": adventure.generate_level(level_id)
     })
 
 

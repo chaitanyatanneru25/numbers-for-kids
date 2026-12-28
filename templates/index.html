@@ -14,13 +14,16 @@
 
     <!-- Navigation Header -->
     <header class="navbar">
-        <div class="brand" onclick="switchTab('quest')">
+        <div class="brand" onclick="switchTab('adventure')">
             <span class="brand-icon">🚀</span>
             <span>Maths for Kid</span>
         </div>
 
         <nav class="nav-links">
-            <button class="nav-btn active" id="tab-btn-quest" onclick="switchTab('quest')">
+            <button class="nav-btn active" id="tab-btn-adventure" onclick="switchTab('adventure')">
+                🗺️ Adventure
+            </button>
+            <button class="nav-btn" id="tab-btn-quest" onclick="switchTab('quest')">
                 🎯 Quest Mode
             </button>
             <button class="nav-btn" id="tab-btn-exam" onclick="switchTab('exam')">
@@ -53,11 +56,13 @@
                 <div class="avatar-circle" id="currentAvatarEmoji">🐱</div>
                 <div class="avatar-info">
                     <h4 id="currentAvatarName">Astro Cat</h4>
-                    <span id="currentLevelBadge">Level 1 • Math Explorer</span>
+                    <span id="currentLevelBadge">Math Explorer • 0 XP</span>
                 </div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 1rem;">
+            <div class="star-total" id="starTotal">⭐ 0 / 60</div>
+
+            <div class="paper-status">
                 <div class="streak-counter" id="streakBox">
                     <span>🔥 Streak:</span>
                     <span id="streakCount">0</span>
@@ -68,8 +73,58 @@
             </div>
         </div>
 
+        <!-- ================= ADVENTURE: LEVEL MAP & LEVEL PLAY ================= -->
+        <section id="section-adventure" class="adventure-container">
+
+            <!-- Map of worlds and levels -->
+            <div id="adventureMap">
+                <div class="adventure-intro">
+                    <div>
+                        <h2>Maths Adventure</h2>
+                        <p>Finish a level to unlock the next one. Can you collect all the stars?</p>
+                    </div>
+                    <button class="btn-submit" id="adventureContinueBtn">Play</button>
+                </div>
+                <div id="worldList"></div>
+                <button class="btn-secondary adventure-reset" id="adventureResetBtn">Start the adventure again</button>
+            </div>
+
+            <!-- Playing a level -->
+            <div id="adventurePlay" class="play-card" hidden>
+                <div class="play-top">
+                    <button class="btn-secondary" id="playQuitBtn">✕ Map</button>
+                    <div class="play-title" id="playTitle"></div>
+                    <div class="play-hearts" id="playHearts" role="img"></div>
+                </div>
+                <div class="play-progress"><div class="play-progress-fill" id="playProgress"></div></div>
+
+                <div class="boss-arena" id="bossArena">
+                    <div class="boss-face" id="bossFace"></div>
+                    <div class="boss-health">
+                        <span id="bossName"></span>
+                        <div class="boss-bar"><div class="boss-bar-fill" id="bossBar"></div></div>
+                    </div>
+                </div>
+
+                <div class="play-instruction" id="playInstruction"></div>
+                <div class="play-visual" id="playVisual" aria-hidden="true"></div>
+                <div class="play-prompt" id="playPrompt"></div>
+                <div id="playAnswers"></div>
+                <div class="play-feedback" id="playFeedback" role="status"></div>
+
+                <div class="play-bottom">
+                    <button class="btn-secondary" id="playHintBtn"></button>
+                    <span class="play-combo" id="playCombo"></span>
+                    <button class="btn-submit play-next" id="playNextBtn" hidden>Got it ➔</button>
+                </div>
+            </div>
+
+            <!-- Level results -->
+            <div id="adventureResult" class="play-card result-card" hidden></div>
+        </section>
+
         <!-- ================= MODE 1: QUEST / PRACTICE ================= -->
-        <section id="section-quest" class="practice-container">
+        <section id="section-quest" class="practice-container" style="display: none;">
             <div class="quiz-card" id="quizCard">
                 <div class="card-header-bar">
                     <span class="level-tag basic" id="questLevelTag">Basic (Single Digit)</span>
@@ -541,5 +596,6 @@
     <!-- Scripts -->
     <script src="/static/js/audio.js"></script>
     <script src="/static/js/app.js"></script>
+    <script src="/static/js/adventure.js"></script>
 </body>
 </html>

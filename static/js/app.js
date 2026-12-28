@@ -14,19 +14,20 @@ let currentEvaluation = null;
 let isSoundEnabled = true;
 
 // Active tab
-let activeTab = 'quest';
+let activeTab = 'adventure';
 
 // --- Initialization ---
 document.addEventListener('DOMContentLoaded', () => {
     initScratchpad();
     initConfetti();
-    fetchNewPaper(200, ['basic', 'medium', 'advance'], ['addition', 'subtraction', 'multiplication', 'division'], 'progressive');
+    fetchNewPaper(200, ['basic', 'medium', 'advance'], ['addition', 'subtraction', 'multiplication', 'division'], 'progressive', false);
     loadPracticeHistory();
 });
 
 // --- Tab Switching ---
 function switchTab(tab) {
     activeTab = tab;
+    document.body.dataset.tab = tab;
     document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
     document.querySelectorAll('main > section').forEach(sec => sec.style.display = 'none');
 
@@ -38,7 +39,9 @@ function switchTab(tab) {
         section.style.display = (tab === 'exam') ? 'grid' : (tab === 'dashboard' ? 'flex' : 'flex');
     }
 
-    if (tab === 'quest') {
+    if (tab === 'adventure') {
+        window.adventure.onShow();
+    } else if (tab === 'quest') {
         renderQuestQuestion();
     } else if (tab === 'exam') {
         renderExamQuestion();
@@ -52,7 +55,7 @@ function switchTab(tab) {
 }
 
 // --- Fetch New Paper ---
-async function fetchNewPaper(count = 200, levels = [], operations = [], mode = 'progressive') {
+async function fetchNewPaper(count = 200, levels = [], operations = [], mode = 'progressive', openQuest = true) {
     try {
         const params = new URLSearchParams();
         params.set('count', count);
@@ -82,7 +85,7 @@ async function fetchNewPaper(count = 200, levels = [], operations = [], mode = '
             renderQuestQuestion();
             renderExamQuestion();
             renderQuestionGrid();
-            switchTab('quest');
+            if (openQuest) switchTab('quest');
         }
     } catch (err) {
         console.error('Error fetching paper:', err);
@@ -644,6 +647,7 @@ function closeAvatarModal() {
 function setAvatar(emoji, name, color) {
     document.getElementById('currentAvatarEmoji').textContent = emoji;
     document.getElementById('currentAvatarName').textContent = name;
+    window.adventure.saveAvatar(emoji, name);
     closeAvatarModal();
     window.soundEngine.playStreak();
 }

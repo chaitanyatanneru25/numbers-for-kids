@@ -6,6 +6,16 @@ An interactive, gamified math practice application and analytical dashboard desi
 
 ## 🌟 Key Features
 
+### 🗺️ Adventure Mode (20 levels)
+A level map the student plays through one level at a time:
+- **4 worlds of 5 levels**: 🌻 Number Meadow (+ and - up to 20), 🌴 Times Table Jungle (× and ÷), 🏜️ Double-Digit Desert, 🌌 Galaxy of Hundreds (hundreds and order of operations). Each world ends with a boss level.
+- **6 kinds of question**: tap the answer, number pad, missing number, true or false, `<` `=` `>`, and tap two tiles that make a target.
+- **Hearts and stars**: 3 hearts per level. Each heart left at the end earns a star, and one star unlocks the next level.
+- **Hints, combos, XP and ranks**: 3 hints per level that explain how to work it out without giving the answer.
+- Stars, XP and the chosen avatar are saved in the browser, so they stay on that computer and browser.
+
+To change or add levels, edit `_LEVEL_ROWS` in `levels.py`.
+
 ### 1. Three Progressive Difficulty Levels
 - **🟢 Basic (Single Digit)**: Operands from $1$ to $9$ (e.g., $7 + 8$, $9 - 4$, $6 \times 7$, $45 \div 5$).
 - **🟡 Medium (Double Digit)**: Operands from $10$ to $99$ (e.g., $48 + 37$, $92 - 45$, $24 \times 6$, $96 \div 4$).
@@ -95,6 +105,8 @@ Each generated paper includes full question metadata, display strings, and answe
 Maths-for-Kid/
 ├── app.py                 # Flask server with REST APIs for evaluation & history
 ├── generator.py           # Core math problem generator using Python's random module
+├── levels.py              # Adventure worlds, levels and interactive question generator
+├── test_levels.py         # Unit tests for Adventure levels and answers
 ├── test_generator.py      # Unit tests for generator logic and difficulty constraints
 ├── test_app.py            # Integration tests for API routes and evaluation engine
 ├── run.bat                # 1-click Windows launcher (opens browser automatically)
@@ -107,6 +119,7 @@ Maths-for-Kid/
 │   ├── css/
 │   │   └── style.css      # Vibrant, gamified stylesheet
 │   └── js/
+│       ├── adventure.js   # Adventure mode: level map, question types, hearts, stars, XP
 │       ├── audio.js       # Offline Web Audio API sound synthesizer
 │       └── app.js         # Frontend app logic, scratchpad, timer, confetti, state
 └── papers/                # Directory storing batch generated JSON papers
@@ -120,5 +133,6 @@ Run automated tests to verify arithmetic rules, whole number divisions, and eval
 ```powershell
 python test_generator.py
 python test_app.py
+python test_levels.py
 ```
-Both test suites verify 100% correctness of problem generation, level constraints, non-negative results, and clean zero-remainder integer divisions.
+The test suites verify 100% correctness of problem generation, level constraints, non-negative results, and clean zero-remainder integer divisions.
