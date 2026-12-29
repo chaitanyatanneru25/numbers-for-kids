@@ -1,9 +1,9 @@
 @echo off
-title Maths for Kid - Launcher
+title Sumventure - Launcher
 color 0A
 
 echo ===================================================
-echo     🚀 Welcome to Maths for Kid! 🚀
+echo     🚀 Welcome to Sumventure! 🚀
 echo ===================================================
 echo.
 echo Checking Python environment...
@@ -15,7 +15,7 @@ if errorlevel 1 (
     exit /b
 )
 
-echo Starting Maths for Kid Server...
+echo Starting Sumventure Server...
 echo Opening your web browser in 2 seconds...
 echo.
 

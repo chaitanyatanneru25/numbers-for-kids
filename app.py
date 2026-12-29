@@ -1,5 +1,5 @@
 """
-Maths for Kid - Interactive Web App & Dashboard Backend
+Maths app - Interactive Web App & Dashboard Backend
 Flask server providing REST API for math practice, live papers, analytics,
 and printable paper generation.
 """
@@ -9,13 +9,17 @@ import json
 import time
 from datetime import datetime
 from typing import Dict, Any, List
-from flask import Flask, render_template, request, jsonify, send_from_directory
+from flask import Flask, Response, render_template, request, jsonify
+
+import app_shell
+import branding
 
 from generator import (
     MathProblemGenerator,
     LEVEL_BASIC, LEVEL_MEDIUM, LEVEL_ADVANCE, LEVELS,
     OP_ADD, OP_SUB, OP_MUL, OP_DIV, OPERATIONS, OP_SYMBOLS, LEVEL_LABELS
 )
+from levels import AdventureGenerator, LEVELS_LIST, LEVELS_BY_ID, WORLDS, GROUPS, public_level
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "maths-for-kid-super-secret-key-2026"
@@ -29,6 +33,7 @@ os.makedirs(PAPERS_DIR, exist_ok=True)
 # In-memory storage of recent generated papers: paper_id -> paper_dict
 RECENT_PAPERS: Dict[str, Dict[str, Any]] = {}
 generator = MathProblemGenerator()
+adventure = AdventureGenerator()
 
 
 def load_history() -> List[Dict[str, Any]]:
@@ -51,6 +56,40 @@ def save_history_entry(entry: Dict[str, Any]):
             json.dump(history, f, indent=2)
     except Exception as e:
         print(f"Error saving history: {e}")
+
+
+@app.context_processor
+def add_branding():
+    """Gives every page the app's name and colours."""
+    return {
+        "app_name": branding.APP_NAME,
+        "app_tagline": branding.APP_TAGLINE,
+        "app_description": branding.APP_DESCRIPTION,
+        "theme_color": branding.THEME_COLOR,
+    }
+
+
+def render_service_worker() -> str:
+    files = ["./", "manifest.webmanifest", "app-data.json"] + app_shell.static_files()
+    return render_template("sw.js", version=app_shell.version(), files=files)
+
+
+@app.route("/manifest.webmanifest")
+def web_manifest():
+    """Name and icons, for installing the app."""
+    return Response(json.dumps(app_shell.manifest()), mimetype="application/manifest+json")
+
+
+@app.route("/sw.js")
+def service_worker():
+    """Keeps a copy of the app on the device."""
+    return Response(render_service_worker(), mimetype="text/javascript", headers={"Cache-Control": "no-cache"})
+
+
+@app.route("/app-data.json")
+def offline_data():
+    """Ready-made questions for playing without this program."""
+    return Response(app_shell.offline_data(), mimetype="application/json")
 
 
 @app.route("/")
@@ -92,7 +131,7 @@ def api_new_paper():
     paper_id = f"P-{int(time.time() * 1000) % 1000000:06d}"
     paper = generator.generate_paper(
         paper_id=paper_id,
-        paper_title="Maths for Kid Challenge",
+        paper_title="Practice Challenge",
         total_questions=count,
         selected_levels=selected_levels,
         selected_operations=selected_ops,
@@ -289,6 +328,28 @@ def api_evaluate_paper():
     })
 
 
+@app.route("/api/levels", methods=["GET"])
+def api_levels():
+    """List the Adventure worlds and levels for the map."""
+    return jsonify({
+        "status": "success",
+        "groups": GROUPS,
+        "worlds": WORLDS,
+        "levels": [public_level(level) for level in LEVELS_LIST]
+    })
+
+
+@app.route("/api/levels/<int:level_id>/play", methods=["GET"])
+def api_play_level(level_id: int):
+    """Generate a fresh set of questions for one Adventure level."""
+    if level_id not in LEVELS_BY_ID:
+        return jsonify({"status": "error", "message": "Level not found."}), 404
+    return jsonify({
+        "status": "success",
+        "level": adventure.generate_level(level_id)
+    })
+
+
 @app.route("/api/history", methods=["GET"])
 def api_get_history():
     """Retrieve practice history."""
@@ -354,7 +415,7 @@ def print_paper():
     else:
         paper = generator.generate_paper(
             paper_id=f"P-{int(time.time()) % 100000}",
-            paper_title="Maths for Kid - Practice Worksheet",
+            paper_title=f"{branding.APP_NAME} - Practice Worksheet",
             total_questions=count
         )
 
@@ -368,7 +429,7 @@ def print_paper():
 if __name__ == "__main__":
     # Launch on localhost:5000
     print("==================================================")
-    print(" ⭐ Maths for Kid - Server Starting! ⭐")
+    print(f" ⭐ {branding.APP_NAME} - Server Starting! ⭐")
     print(" Open your browser at: http://127.0.0.1:5000")
     print("==================================================")
     app.run(host="127.0.0.1", port=5000, debug=True)

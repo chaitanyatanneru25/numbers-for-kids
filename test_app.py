@@ -1,6 +1,8 @@
 import unittest
 import json
 from app import app, generator
+from app_shell import static_files
+from branding import APP_NAME
 
 class TestMathsForKidApp(unittest.TestCase):
     def setUp(self):
@@ -10,7 +12,7 @@ class TestMathsForKidApp(unittest.TestCase):
     def test_index_route(self):
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Maths for Kid", response.data)
+        self.assertIn(APP_NAME.encode(), response.data)
 
     def test_api_new_paper_default(self):
         response = self.client.get('/api/paper/new?count=200')
@@ -82,6 +84,46 @@ class TestMathsForKidApp(unittest.TestCase):
         res = self.client.get('/print-paper?count=50&show_answers=1')
         self.assertEqual(res.status_code, 200)
         self.assertIn(b"Answer Key", res.data)
+
+    def test_app_can_be_installed(self):
+        manifest = json.loads(self.client.get('/manifest.webmanifest').data)
+        self.assertEqual(manifest["name"], APP_NAME)
+        self.assertEqual(manifest["display"], "standalone")
+        for icon in manifest["icons"]:
+            self.assertEqual(self.client.get('/' + icon["src"]).status_code, 200)
+
+    def test_service_worker_keeps_every_file(self):
+        worker = self.client.get('/sw.js')
+        self.assertEqual(worker.mimetype, "text/javascript")
+        for path in ["app-data.json", "manifest.webmanifest"] + static_files():
+            self.assertIn(path, worker.get_data(as_text=True))
+            self.assertEqual(self.client.get('/' + path).status_code, 200)
+
+    def test_offline_questions_cover_everything(self):
+        data = json.loads(self.client.get('/app-data.json').data)
+        self.assertEqual(sorted(map(int, data["plays"])), list(range(1, 41)))
+        self.assertTrue(all(len(plays) >= 10 for plays in data["plays"].values()))
+        for level in ["basic", "medium", "advance"]:
+            for op in ["addition", "subtraction", "multiplication", "division"]:
+                self.assertGreater(len(data["problems"][level][op]), 30)
+
+    def test_levels_api(self):
+        data = self.client.get('/api/levels').get_json()
+        self.assertEqual(data["status"], "success")
+        self.assertEqual(len(data["worlds"]), 8)
+        self.assertEqual([lvl["id"] for lvl in data["levels"]], list(range(1, 41)))
+
+    def test_play_level_api(self):
+        res = self.client.get('/api/levels/1/play')
+        self.assertEqual(res.status_code, 200)
+        level = res.get_json()["level"]
+        self.assertEqual(level["id"], 1)
+        self.assertEqual(level["hearts"], 3)
+        self.assertEqual(len(level["questions"]), 10)
+
+    def test_play_unknown_level(self):
+        for level_id in (0, 41):
+            self.assertEqual(self.client.get(f'/api/levels/{level_id}/play').status_code, 404)
 
 if __name__ == "__main__":
     unittest.main()
