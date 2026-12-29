@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Adventure Mode
+ * Maths app - Adventure Mode
  * World maps, topic lessons, hands-on questions, hearts, stars, XP and boss levels.
  * Progress is saved in this browser with localStorage.
  */
@@ -327,17 +327,15 @@ window.adventure = (() => {
     async function startLevel(levelId) {
         window.soundEngine.playTap();
         try {
-            const res = await fetch(`/api/levels/${levelId}/play`);
-            const data = await res.json();
-            if (data.status !== 'success') throw new Error(data.message);
+            const level = await window.api.playLevel(levelId);
             walking++;
             selected = levels.find(l => l.id === levelId);
             worldId = selected.world;
             window.scenes.show(worldId, 1);
             run = {
-                level: data.level,
+                level,
                 index: 0,
-                hearts: data.level.hearts,
+                hearts: level.hearts,
                 hints: HINTS_PER_LEVEL,
                 rights: 0,
                 combo: 0,
@@ -349,14 +347,14 @@ window.adventure = (() => {
                 picked: [],
                 locked: false
             };
-            const { boss, name, emoji } = data.level;
+            const { boss, name, emoji } = level;
             $('bossArena').hidden = !boss;
             $('bossFace').textContent = emoji;
             $('bossFace').className = 'boss-face';
             $('bossName').textContent = name;
             buildTrack();
             renderQuestion();
-            if (data.level.lesson) showLesson(data.level);
+            if (level.lesson) showLesson(level);
             else showView('adventurePlay');
         } catch (err) {
             console.error('Error starting level:', err);
@@ -829,9 +827,7 @@ window.adventure = (() => {
         });
 
         try {
-            const res = await fetch('/api/levels');
-            const data = await res.json();
-            ({ groups, worlds, levels } = data);
+            ({ groups, worlds, levels } = await window.api.levelMap());
             const next = levels.find(l => isUnlocked(l) && !starsFor(l.id));
             showView('adventureMap');
             showWorld(next ? next.world : 1);

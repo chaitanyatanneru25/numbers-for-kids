@@ -8,6 +8,9 @@ history.json
 papers/*.json
 !papers/.gitkeep
 
+# App build made by build_app.py
+dist/
+
 # Test artifacts
 test_output_papers/
 

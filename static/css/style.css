@@ -1,7 +1,7 @@
-/* Maths for Kid - Main Stylesheet */
+/* Maths app - Main Stylesheet */
 @font-face {
     font-family: 'Baloo 2';
-    src: url('/static/fonts/baloo-2.woff2') format('woff2');
+    src: url('../fonts/baloo-2.woff2') format('woff2');
     font-weight: 400 800;
     font-display: swap;
 }
@@ -82,6 +82,79 @@ body {
     from { opacity: 0; transform: translateX(var(--from, 0)); }
 }
 
+/* Title screen */
+.title-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1rem;
+    text-align: center;
+    background:
+        radial-gradient(120% 60% at 20% 112%, #55a84c 60%, transparent 60.3%),
+        radial-gradient(120% 60% at 85% 100%, #7cc569 60%, transparent 60.3%),
+        linear-gradient(#58b6ea, #d9f3ff 75%);
+}
+
+.title-screen.leaving {
+    transform: translateY(-105%);
+    transition: transform 0.45s ease-in;
+}
+
+.title-logo {
+    width: min(42vw, 32vh, 270px);
+    animation: bounce 2s ease-in-out infinite;
+}
+
+.title-name {
+    display: flex;
+    color: white;
+    font-size: clamp(3.2rem, 14vw, 7.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 0.06em 0 var(--primary), 0 0.1em 0 var(--primary-dark);
+}
+
+.title-name span {
+    animation: letterIn 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+    animation-delay: calc(var(--i) * 60ms);
+}
+
+.title-tagline {
+    margin-bottom: 1rem;
+    font-size: clamp(1.2rem, 5vw, 1.7rem);
+    font-weight: 700;
+}
+
+.title-screen .btn-submit {
+    font-size: 1.8rem;
+    height: 78px;
+    padding: 0 3rem;
+    border-radius: 26px;
+}
+
+.title-screen .install-btn {
+    margin-top: 1rem;
+}
+
+.nav-tools .install-btn {
+    white-space: nowrap;
+}
+
+/* A copy without the Python program cannot draw worksheets */
+[data-standalone] .needs-server {
+    display: none;
+}
+
+@keyframes letterIn {
+    from { opacity: 0; transform: translateY(-0.7em) rotate(-14deg); }
+}
+
 /* Header & Navigation */
 .navbar {
     display: flex;
@@ -108,7 +181,8 @@ body {
 }
 
 .brand-icon {
-    font-size: 1.7rem;
+    width: 42px;
+    height: 44px;
 }
 
 .brand:hover .brand-icon {
@@ -1058,8 +1132,11 @@ select.form-control {
     .navbar {
         padding: 0.5rem 0.7rem;
     }
-    .brand > span:last-child,
+    .brand > span,
     .hero-words {
+        display: none;
+    }
+    .nav-tools .install-btn {
         display: none;
     }
     .nav-btn {

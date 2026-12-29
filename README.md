@@ -1,4 +1,4 @@
-# 🚀 Maths for Kid
+# <img src="static/icons/icon-192.png" width="48" alt=""> Sumventure
 
 An interactive, gamified math practice application and analytical dashboard designed specifically for 11-year-olds. It challenges students with customizable papers up to **200 questions** spanning **Addition, Subtraction, Multiplication, and Division** across **Basic**, **Medium**, and **Advance** difficulty levels.
 
@@ -69,6 +69,15 @@ C:\Users\admin\.gemini\antigravity\scratch\Maths-for-Kid\run.bat
 ```
 It will automatically start the server and open your default browser at `http://127.0.0.1:5000`.
 
+### 📲 Install it as an app
+1. Start the game with `run.bat`. It opens in your browser.
+2. On the title screen, press **Install the app** (in Edge or Chrome).
+3. Sumventure now has its own icon and opens in its own window. It keeps a copy of itself, so after this first time it also opens and plays **without** `run.bat` and without the internet. Only printing worksheets still needs `run.bat`.
+
+**Phones and tablets:** run `python build_app.py`. It makes a `dist` folder that needs no Python. Put that folder on a website host with https, open the address on the phone and choose *Install* or *Add to Home Screen*.
+
+**Changing the name or logo:** the name is in `branding.py` (and in the text of `run.bat`). The pictures are in `static/icons`.
+
 ### Manual Launch via Terminal
 1. Navigate to the project folder:
    ```powershell
@@ -106,6 +115,9 @@ Each generated paper includes full question metadata, display strings, and answe
 ```
 Maths-for-Kid/
 ├── app.py                 # Flask server with REST APIs for evaluation & history
+├── branding.py            # The app's name, tagline and colours
+├── app_shell.py           # Install details and ready-made questions for offline play
+├── build_app.py           # Builds a copy that needs no Python, for phones and tablets
 ├── generator.py           # Core math problem generator using Python's random module
 ├── levels.py              # Adventure worlds, levels and interactive question generator
 ├── topics.py              # Word problems: area, perimeter, percentages, interest, speed
@@ -122,9 +134,12 @@ Maths-for-Kid/
 │   ├── css/
 │   │   ├── style.css      # Shared look: menu, cards, buttons, Quest, 200-Paper, Dashboard
 │   │   └── adventure.css  # Adventure maps, questions, toys and results
+│   ├── icons/             # Logo and app icons
 │   ├── fonts/             # Baloo 2 (open licence), stored here so it works offline
 │   └── js/
 │       ├── adventure.js   # Adventure mode: world maps, questions, hearts, stars, XP
+│       ├── api.js         # Gets questions and marks papers, with or without the server
+│       ├── install.js     # Title screen and the install button
 │       ├── scenes.js      # Draws the landscape for each world
 │       ├── toys.js        # Hands-on pictures that help with a question
 │       ├── drag.js        # Dragging with mouse, finger or pen

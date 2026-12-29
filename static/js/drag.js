@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Dragging
+ * Maths app - Dragging
  * Lets a child drag something with a mouse, finger or pen. Taps still count as clicks.
  */
 

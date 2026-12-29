@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Main Application Engine
+ * Maths app - Main Application Engine
  * Interactive Quest, 200-Paper Mode, Dashboard Analytics, Scratchpad, & Confetti
  */
 
@@ -55,17 +55,10 @@ function switchTab(tab) {
 // --- Fetch New Paper ---
 async function fetchNewPaper(count = 200, levels = [], operations = [], mode = 'progressive', openQuest = true) {
     try {
-        const params = new URLSearchParams();
-        params.set('count', count);
-        if (levels.length > 0) params.set('levels', levels.join(','));
-        if (operations.length > 0) params.set('operations', operations.join(','));
-        params.set('mode', mode);
+        const paper = await window.api.newPaper({ count, levels, operations, mode });
 
-        const res = await fetch(`/api/paper/new?${params.toString()}`);
-        const data = await res.json();
-
-        if (data.status === 'success') {
-            currentPaper = data.paper;
+        if (paper) {
+            currentPaper = paper;
             currentIndex = 0;
             userAnswers = {};
             flaggedQuestions.clear();
@@ -78,7 +71,7 @@ async function fetchNewPaper(count = 200, levels = [], operations = [], mode = '
 
             // Update UI elements
             document.getElementById('totalQDisplay').textContent = currentPaper.questions.length;
-            document.getElementById('examPaperTitle').textContent = currentPaper.title || 'Maths for Kid Challenge';
+            document.getElementById('examPaperTitle').textContent = currentPaper.title;
 
             renderQuestQuestion();
             renderExamQuestion();
@@ -350,24 +343,19 @@ async function finishAndEvaluatePaper() {
     const timeSpent = startTime ? Math.floor((Date.now() - startTime) / 1000) : 0;
 
     try {
-        const res = await fetch('/api/paper/evaluate', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                paper_id: currentPaper.paper_id,
-                user_answers: userAnswers,
-                time_spent_seconds: timeSpent,
-                paper_data: currentPaper
-            })
+        const evaluation = await window.api.evaluate({
+            paper_id: currentPaper.paper_id,
+            user_answers: userAnswers,
+            time_spent_seconds: timeSpent,
+            paper_data: currentPaper
         });
 
-        const data = await res.json();
-        if (data.status === 'success') {
-            currentEvaluation = data.evaluation;
-            renderDashboard(data.evaluation);
+        if (evaluation) {
+            currentEvaluation = evaluation;
+            renderDashboard(evaluation);
             switchTab('dashboard');
 
-            if (data.evaluation.accuracy >= 60) {
+            if (evaluation.accuracy >= 60) {
                 triggerConfetti();
                 window.soundEngine.playVictory();
             } else {
@@ -543,12 +531,11 @@ function retryWrongQuestions() {
 // --- Load History ---
 async function loadPracticeHistory() {
     try {
-        const res = await fetch('/api/history');
-        const data = await res.json();
+        const history = await window.api.history();
         const container = document.getElementById('historyTableContainer');
         if (!container) return;
 
-        if (!data.history || data.history.length === 0) {
+        if (history.length === 0) {
             container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">No saved practice sessions yet. Complete your first paper!</p>`;
             return;
         }
@@ -567,7 +554,7 @@ async function loadPracticeHistory() {
                 <tbody>
         `;
 
-        data.history.forEach(h => {
+        history.forEach(h => {
             html += `
                 <tr style="border-bottom: 1px solid var(--border-color);">
                     <td style="padding: 0.6rem 0.5rem;">${h.timestamp}</td>
@@ -588,7 +575,7 @@ async function loadPracticeHistory() {
 
 async function clearHistory() {
     if (confirm('Are you sure you want to clear practice history?')) {
-        await fetch('/api/history/clear', { method: 'POST' });
+        await window.api.clearHistory();
         loadPracticeHistory();
     }
 }
@@ -627,9 +614,13 @@ function applyNewPaper() {
     fetchNewPaper(count, levels, ops, mode);
 }
 
-function openPrintView() {
+async function openPrintView() {
+    if (!(await window.api.canPrint())) {
+        alert('Printing needs the full program. Open run.bat on your computer, then try again.');
+        return;
+    }
     const count = document.getElementById('genCountSelect').value;
-    window.open(`/print-paper?count=${count}&show_answers=0`, '_blank');
+    window.open(`print-paper?count=${count}&show_answers=0`, '_blank');
 }
 
 // --- Avatar Selection ---

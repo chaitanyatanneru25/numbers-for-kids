@@ -1,14 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"{% if standalone %} data-standalone{% endif %}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maths for Kid - Interactive Math Practice & Dashboard</title>
-    <link rel="stylesheet" href="/static/css/style.css">
-    <link rel="stylesheet" href="/static/css/adventure.css">
+    <title>{{ app_name }}</title>
+    <meta name="description" content="{{ app_description }}">
+    <meta name="theme-color" content="{{ theme_color }}">
+    <meta name="apple-mobile-web-app-title" content="{{ app_name }}">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="static/icons/favicon.ico" sizes="any">
+    <link rel="icon" href="static/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
+    <link rel="stylesheet" href="static/css/style.css">
+    <link rel="stylesheet" href="static/css/adventure.css">
     <!-- Font Awesome / Icons via Unicode & clean SVGs -->
 </head>
 <body>
+
+    <!-- Title screen -->
+    <div class="title-screen" id="titleScreen">
+        <img class="title-logo" src="static/icons/logo.svg" alt="">
+        <h1 class="title-name" aria-label="{{ app_name }}">{% for letter in app_name %}<span aria-hidden="true" style="--i: {{ loop.index }}">{{ "&nbsp;"|safe if letter == " " else letter }}</span>{% endfor %}</h1>
+        <p class="title-tagline">{{ app_tagline }}</p>
+        <button class="btn-submit" id="titlePlayBtn">▶ Play</button>
+        <button class="btn-secondary install-btn" hidden>📲 Install the app</button>
+    </div>
 
     <!-- Landscape behind the game -->
     <div id="scene"></div>
@@ -19,8 +35,8 @@
     <!-- Navigation Header -->
     <header class="navbar">
         <div class="brand" onclick="switchTab('adventure')">
-            <span class="brand-icon">🚀</span>
-            <span>Maths for Kid</span>
+            <img class="brand-icon" src="static/icons/logo.svg" alt="">
+            <span>{{ app_name }}</span>
         </div>
 
         <nav class="nav-links">
@@ -42,6 +58,7 @@
         </nav>
 
         <div class="nav-tools">
+            <button class="btn-secondary install-btn" hidden>📲 Install</button>
             <button class="hero-chip" onclick="openAvatarModal()" title="Click to change your avatar!">
                 <span class="avatar-circle" id="currentAvatarEmoji">🐱</span>
                 <span class="hero-words">
@@ -204,7 +221,7 @@
             <div class="exam-main">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem;">
                     <div>
-                        <h2 id="examPaperTitle" style="font-size: 1.35rem; font-weight: 800;">Maths for Kid - Practice Paper</h2>
+                        <h2 id="examPaperTitle" style="font-size: 1.35rem; font-weight: 800;">Practice Paper</h2>
                         <span style="font-size: 0.85rem; color: var(--text-muted);">Timed Paper Challenge</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 1rem;">
@@ -557,7 +574,7 @@
 
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" onclick="closeGeneratorModal()">Cancel</button>
-                <button type="button" class="btn-secondary" onclick="openPrintView()">🖨️ Print Worksheet</button>
+                <button type="button" class="btn-secondary needs-server" onclick="openPrintView()">🖨️ Print Worksheet</button>
                 <button type="button" class="btn-submit" style="font-size: 1rem; padding: 0 1.2rem; height: 44px;" onclick="applyNewPaper()">
                     Start Practice 🚀
                 </button>
@@ -608,11 +625,13 @@
     </div>
 
     <!-- Scripts -->
-    <script src="/static/js/audio.js"></script>
-    <script src="/static/js/scenes.js"></script>
-    <script src="/static/js/drag.js"></script>
-    <script src="/static/js/toys.js"></script>
-    <script src="/static/js/app.js"></script>
-    <script src="/static/js/adventure.js"></script>
+    <script src="static/js/audio.js"></script>
+    <script src="static/js/api.js"></script>
+    <script src="static/js/scenes.js"></script>
+    <script src="static/js/drag.js"></script>
+    <script src="static/js/toys.js"></script>
+    <script src="static/js/app.js"></script>
+    <script src="static/js/adventure.js"></script>
+    <script src="static/js/install.js"></script>
 </body>
 </html>

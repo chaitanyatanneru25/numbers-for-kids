@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Scenes
+ * Maths app - Scenes
  * Draws the paper cut-out landscape behind the game, one for each world.
  */
 

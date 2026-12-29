@@ -1,5 +1,5 @@
 """
-Maths for Kid - Maths Topics
+Maths app - Maths Topics
 Generates word problems with pictures for the topic worlds of Adventure mode:
 area and perimeter, percentages, interest, and speed, distance and time.
 Every answer is a whole number.

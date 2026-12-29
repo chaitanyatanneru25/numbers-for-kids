@@ -1,5 +1,5 @@
 """
-Maths for Kid - Math Problem & Paper Generator
+Maths app - Math Problem & Paper Generator
 Generates randomized arithmetic questions across Addition, Subtraction,
 Multiplication, and Division for Basic (single digit), Medium (double digit),
 and Advance (triple digit) levels.
@@ -9,6 +9,8 @@ import random
 import json
 import os
 from typing import List, Dict, Any, Optional
+
+from branding import APP_NAME
 
 # Difficulty Level Constants
 LEVEL_BASIC = "basic"        # Single digit
@@ -183,7 +185,7 @@ class MathProblemGenerator:
     def generate_paper(
         self,
         paper_id: int = 1,
-        paper_title: str = "Maths for Kid - Practice Paper",
+        paper_title: str = f"{APP_NAME} - Practice Paper",
         total_questions: int = 200,
         selected_levels: Optional[List[str]] = None,
         selected_operations: Optional[List[str]] = None,
@@ -259,7 +261,7 @@ class MathProblemGenerator:
         for i in range(1, n + 1):
             paper = self.generate_paper(
                 paper_id=i,
-                paper_title="Maths for Kid - Practice Paper",
+                paper_title=f"{APP_NAME} - Practice Paper",
                 total_questions=total_questions,
                 selected_levels=selected_levels,
                 selected_operations=selected_operations,
@@ -280,7 +282,7 @@ class MathProblemGenerator:
 if __name__ == "__main__":
     import argparse
 
-    parser = argparse.ArgumentParser(description="Generate N practice papers for Maths for Kid")
+    parser = argparse.ArgumentParser(description=f"Generate N practice papers for {APP_NAME}")
     parser.add_argument("-n", "--papers", type=int, default=1, help="Number of papers to generate (default: 1)")
     parser.add_argument("-q", "--questions", type=int, default=200, help="Number of questions per paper (default: 200)")
     parser.add_argument("-o", "--output", type=str, default="papers", help="Output directory to save generated papers")

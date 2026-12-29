@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Sound Engine using Web Audio API
+ * Maths app - Sound Engine using Web Audio API
  * 100% offline, zero-latency synthesizer sounds for kids.
  */
 

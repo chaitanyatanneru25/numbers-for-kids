@@ -1,5 +1,5 @@
 /**
- * Maths for Kid - Toys
+ * Maths app - Toys
  * Hands-on pictures that go with a question: things to count and pop, tiles to paint,
  * a percentage bar to fill, coins to tap and a road to drive along.
  * They help a child work it out. The answer itself is always given separately.

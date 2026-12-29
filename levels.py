@@ -1,5 +1,5 @@
 """
-Maths for Kid - Adventure Levels
+Maths app - Adventure Levels
 Defines the worlds and levels of Adventure mode, and generates the interactive
 questions (tap an answer, number pad, missing number, true/false, compare, pairs,
 percentage slider) for each level. Word problems for the topic worlds are in topics.py.
